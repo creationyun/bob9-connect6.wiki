@@ -1,4 +1,4 @@
-# BoB 9기 - Connect6 Library documentation
+# BoB9 - Connect6 Library Documentation
 
 Connect6 repository는 다음과 같이 이루어져 있다.
 
