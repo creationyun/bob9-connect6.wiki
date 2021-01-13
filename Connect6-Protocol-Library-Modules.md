@@ -1,0 +1,106 @@
+이 문서는 connect6_protocol 라이브러리에 탑재된 모듈들을 설명한 문서이다.
+
+# (구조체) 자료형 및 상수
+
+## Constants
+
+각각 프로토콜 헤더에 들어가는 버전 (0), 그리고 이름의 최대 길이 (바이트 단위)를 의미한다.
+
+```c++
+#define PROTOCOL_VER 0
+#define MAX_NAME_LENGTH 100
+```
+
+## Enums
+
+### ProtocolType
+
+프로토콜 Type 목록. 각각 0부터 순서대로 번호가 부여된다.
+
+```c++
+enum ProtocolType {
+	GAME_START,
+	PUT,
+	TURN,
+	GAME_OVER,
+	ERROR,
+	TIMEOUT,
+	GAME_DISCARD
+};
+```
+
+### ErrorType
+
+오류 코드 목록. 각각 0부터 순서대로 번호가 부여된다.
+
+```c++
+enum ErrorType {
+	ERROR_SERVER_INTERNAL_ERROR,
+	ERROR_PROTOCOL_NOT_VALID,
+	ERROR_EXCEED_COORDINATE_RANGE,
+	ERROR_GAME_NOT_STARTED,
+	ERROR_EXCEED_CAPACITY,
+	ERROR_EXCEED_NAME_LENGTH
+};
+```
+
+## 프로토콜 헤더 및 데이터 필드
+
+### Header
+
+프로토콜 기본 골격을 저장하는 자료형. 각각 1 바이트씩 version, type 등이 저장되어 있다.
+
+```c++
+struct Connect6ProtocolHdr {
+	uint8_t version;
+	uint8_t type;
+	uint8_t player_num;
+	uint8_t data_length;
+};
+```
+
+### GAME_START Data Field
+
+각 멤버 변수는 ReqResFlag, NameLength, Name이 있다.
+
+Name의 길이인 MAX_NAME_LENGTH는 100 (바이트) (NULL 문자 포함)으로 설정되어 있다.
+
+```c++
+struct GameStartData {
+	uint8_t req_res_flag;
+	uint8_t name_length;
+	char name[MAX_NAME_LENGTH];
+};
+```
+
+### PUT or TURN Data Field
+
+PUT에서도 사용할 수 있고, TURN에서도 사용할 수 있는 데이터 필드이다.
+
+각 멤버 변수는 CoordNum과 x, y 좌표를 의미한다.
+
+xy는 짝수 index에 x좌표, 홀수 index에 y좌표가 차례로 저장된다.
+
+(즉 첫 번째 돌의 좌표는 (xy[0], xy[1]), 두 번째 돌의 좌표는 (xy[2], xy[3])을 의미한다.)
+
+```c++
+struct PutTurnData {
+	uint8_t coord_num;
+	uint8_t xy[2*2];
+};
+```
+
+### GAME_OVER Data Field
+
+각 멤버 변수는 Result, CoordNum, 그리고 x, y좌표이다.
+
+xy는 짝수 index에 x좌표, 홀수 index에 y좌표가 차례로 저장된다.
+
+```c++
+struct GameOverData {
+	uint8_t result;
+	uint8_t coord_num;
+	uint8_t xy[2*6];
+};
+```
+
