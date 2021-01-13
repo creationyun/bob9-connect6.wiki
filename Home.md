@@ -18,7 +18,7 @@ CMake는 윈도우의 경우 Visual Studio Command Prompt에 탑재되어 있을
 
 리눅스의 경우 cmake를 `sudo apt install cmake`를 하는 등 패키지를 설치하는 것이 가장 좋다. 혹은 https://cmake.org/ 에서 소스코드를 다운받아 컴파일해도 된다.
 
-Visual Studio Command Prompt는 시작 - Visual Studio (버전) - Development Command Prompt for VS (버전)을 통해 콘솔을 실행시킬 수 있다.
+Visual Studio Command Prompt는 시작 - Visual Studio (버전) - Developer Command Prompt for VS (버전)을 통해 콘솔을 실행시킬 수 있다.
 
 cmake가 준비되었다면, 아래와 같은 명령어로 컴파일할 수 있다. (윈도우/리눅스 동일)
 
@@ -29,6 +29,6 @@ cmake .
 
 cmake 실행이 완료됐다면, 윈도우는 sln 및 vcxproj와 같은 Visual Studio Project 파일이 생성되었을 것이며, 리눅스는 각종 CMakeFiles와 함께 Makefile이 생성되었을 것이다.
 
-이 때 윈도우는 Visual Studio를 실행시켜서 sln을 open해서 컴파일하면 되고,
+이 때 윈도우는 Visual Studio를 실행시켜서 sln을 open해서 컴파일하면 되고, (DLL 파일이 생성될 것임)
 
-리눅스는 `make`를 통해서 라이브러리 파일을 생성할 수 있다.
+리눅스는 `make`를 통해서 라이브러리 파일을 생성할 수 있다. (libconnect6_protocol.so 파일)
