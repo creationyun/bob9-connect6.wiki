@@ -4,11 +4,13 @@
 
 ## Constants
 
-각각 프로토콜 헤더에 들어가는 버전 (0), 그리고 이름의 최대 길이 (바이트 단위)를 의미한다.
+각각 프로토콜 헤더 크기, 헤더에 들어가는 버전 필드 값 (0), 이름의 최대 길이 (바이트 단위), 그리고 육목 판의 크기를 의미한다.
 
 ```c++
+#define PROTOCOL_HEADER_SIZE 4
 #define PROTOCOL_VER 0
 #define MAX_NAME_LENGTH 100
+#define BOARD_SIZE 19
 ```
 
 ## Enums
@@ -19,13 +21,13 @@
 
 ```c++
 enum ProtocolType {
-	GAME_START,
-	PUT,
-	TURN,
-	GAME_OVER,
-	ERROR,
-	TIMEOUT,
-	GAME_DISCARD
+    GAME_START,
+    PUT,
+    TURN,
+    GAME_OVER,
+    ERROR,
+    TIMEOUT,
+    GAME_DISCARD
 };
 ```
 
@@ -35,12 +37,14 @@ enum ProtocolType {
 
 ```c++
 enum ErrorType {
-	ERROR_SERVER_INTERNAL_ERROR,
-	ERROR_PROTOCOL_NOT_VALID,
-	ERROR_EXCEED_COORDINATE_RANGE,
-	ERROR_GAME_NOT_STARTED,
-	ERROR_EXCEED_CAPACITY,
-	ERROR_EXCEED_NAME_LENGTH
+    ERROR_SERVER_INTERNAL_ERROR,
+    ERROR_PROTOCOL_NOT_VALID,
+    ERROR_EXCEED_COORDINATE_RANGE,
+    ERROR_GAME_NOT_STARTED,
+    ERROR_EXCEED_CAPACITY,
+    ERROR_EXCEED_NAME_LENGTH,
+    ERROR_OTHER_PLAYER_DISCONNECTED,
+    ERROR_MISUSE_FUNCTION = 0xFF
 };
 ```
 
@@ -52,10 +56,10 @@ enum ErrorType {
 
 ```c++
 struct Connect6ProtocolHdr {
-	uint8_t version;
-	uint8_t type;
-	uint8_t player_num;
-	uint8_t data_length;
+    uint8_t version;
+    uint8_t type;
+    uint8_t player_num;
+    uint8_t data_length;
 };
 ```
 
@@ -67,9 +71,9 @@ Name의 길이인 MAX_NAME_LENGTH는 100 (바이트) (NULL 문자 포함)으로 
 
 ```c++
 struct GameStartData {
-	uint8_t req_res_flag;
-	uint8_t name_length;
-	char name[MAX_NAME_LENGTH];
+    uint8_t req_res_flag;
+    uint8_t name_length;
+    char name[MAX_NAME_LENGTH];
 };
 ```
 
@@ -85,8 +89,8 @@ xy는 짝수 index에 x좌표, 홀수 index에 y좌표가 차례로 저장된다
 
 ```c++
 struct PutTurnData {
-	uint8_t coord_num;
-	uint8_t xy[2*2];
+    uint8_t coord_num;
+    uint8_t xy[2*2];
 };
 ```
 
@@ -98,9 +102,9 @@ xy는 짝수 index에 x좌표, 홀수 index에 y좌표가 차례로 저장된다
 
 ```c++
 struct GameOverData {
-	uint8_t result;
-	uint8_t coord_num;
-	uint8_t xy[2*6];
+    uint8_t result;
+    uint8_t coord_num;
+    uint8_t xy[2*6];
 };
 ```
 
