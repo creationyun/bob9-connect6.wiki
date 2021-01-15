@@ -112,6 +112,8 @@ struct GameOverData {
 
 ## Parsing (payload -> struct)
 
+파싱 함수들은 TCP payload를 육목 프로토콜에 맞춰서 구조체로 변환하는 함수이다.
+
 ### 헤더 파싱
 
 ```c++
@@ -177,10 +179,33 @@ data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소�
 ### ERROR 데이터 파싱
 
 ```c++
-void EXPORTED error_data_parsing(const unsigned char *data_payload, size_t data_payload_size, uint8_t *error_type);
+void EXPORTED error_data_parsing(
+ const unsigned char *data_payload,
+ size_t data_payload_size,
+ uint8_t *error_type
+);
 ```
 
 data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 크기)를 입력받고, error_type를 출력한다.
 
 data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
 
+## Payload 변환 함수
+
+전송을 위해 data를 payload로 변환하는 함수로, Parsing의 역함수로 생각하면 된다.
+
+### GAME_START
+
+```c++
+void EXPORTED make_game_start_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num,
+ const struct GameStartData data
+);
+```
+
+player_num으로 플레이어 번호를 입력받고, data 필드를 입력받아, payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 의미한다.
