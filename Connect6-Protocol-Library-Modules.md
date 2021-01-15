@@ -108,3 +108,79 @@ struct GameOverData {
 };
 ```
 
+# 함수 (메서드)
+
+## Parsing (payload -> struct)
+
+### 헤더 파싱
+
+```c++
+void EXPORTED hdr_parsing(
+ const unsigned char *payload,
+ size_t payload_size,
+ struct Connect6ProtocolHdr *header
+);
+```
+
+payload와 그 사이즈 (payload를 읽을 수 있는 최대 허용 크기)를 입력받고, Connect6ProtocolHdr 타입의 header를 출력한다.
+
+payload는 육목 프로토콜 헤더의 시작 위치 주소이어야 한다.
+
+### GAME_START 데이터 파싱
+
+```c++
+uint8_t EXPORTED game_start_data_parsing(
+ const unsigned char *data_payload,
+ size_t data_payload_size,
+ struct GameStartData *data
+);
+```
+
+data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 크기)를 입력받고, GameStartData 타입의 data를 출력한다.
+
+data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
+
+반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### PUT 혹은 TURN 데이터 파싱
+
+```c++
+uint8_t EXPORTED put_turn_data_parsing(
+ const unsigned char *data_payload,
+ size_t data_payload_size,
+ struct PutTurnData *data
+);
+```
+
+data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 크기)를 입력받고, PutTurnData 타입의 data를 출력한다.
+
+data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
+
+반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### GAME_OVER 데이터 파싱
+
+```c++
+uint8_t EXPORTED game_over_data_parsing(
+ const unsigned char *data_payload,
+ size_t data_payload_size,
+ struct GameOverData *data
+);
+```
+
+data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 크기)를 입력받고, GameOverData 타입의 data를 출력한다.
+
+data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
+
+반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### ERROR 데이터 파싱
+
+```c++
+void EXPORTED error_data_parsing(const unsigned char *data_payload, size_t data_payload_size, uint8_t *error_type);
+```
+
+data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 크기)를 입력받고, error_type를 출력한다.
+
+data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
+
