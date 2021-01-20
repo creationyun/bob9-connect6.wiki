@@ -117,7 +117,7 @@ struct GameOverData {
 ### 헤더 파싱
 
 ```c++
-void EXPORTED hdr_parsing(
+uint8_t hdr_parsing(
  const unsigned char *payload,
  size_t payload_size,
  struct Connect6ProtocolHdr *header
@@ -128,10 +128,12 @@ payload와 그 사이즈 (payload를 읽을 수 있는 최대 허용 크기)를 
 
 payload는 육목 프로토콜 헤더의 시작 위치 주소이어야 한다.
 
+파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
 ### GAME_START 데이터 파싱
 
 ```c++
-uint8_t EXPORTED game_start_data_parsing(
+uint8_t game_start_data_parsing(
  const unsigned char *data_payload,
  size_t data_payload_size,
  struct GameStartData *data
@@ -142,12 +144,12 @@ data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 �
 
 data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
 
-반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
 
 ### PUT 혹은 TURN 데이터 파싱
 
 ```c++
-uint8_t EXPORTED put_turn_data_parsing(
+uint8_t put_turn_data_parsing(
  const unsigned char *data_payload,
  size_t data_payload_size,
  struct PutTurnData *data
@@ -158,12 +160,12 @@ data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 �
 
 data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
 
-반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
 
 ### GAME_OVER 데이터 파싱
 
 ```c++
-uint8_t EXPORTED game_over_data_parsing(
+uint8_t game_over_data_parsing(
  const unsigned char *data_payload,
  size_t data_payload_size,
  struct GameOverData *data
@@ -174,12 +176,12 @@ data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 �
 
 data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
 
-반환 값은 파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값이다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
 
 ### ERROR 데이터 파싱
 
 ```c++
-void EXPORTED error_data_parsing(
+uint8_t error_data_parsing(
  const unsigned char *data_payload,
  size_t data_payload_size,
  uint8_t *error_type
@@ -190,6 +192,8 @@ data payload와 그 사이즈 (data_payload를 읽을 수 있는 최대 허용 �
 
 data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소이어야 한다. (data_payload == payload + PROTOCOL_HEADER_SIZE)
 
+파싱이 성공적으로 처리됐으면 0, 나머지 값은 파싱 결과에 따른 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
 ## Payload 변환 함수
 
 전송을 위해 data를 payload로 변환하는 함수로, Parsing의 역함수로 생각하면 된다.
@@ -197,7 +201,7 @@ data_payload는 헤더 다음에 정의된 data 필드의 시작 위치 주소�
 ### GAME_START
 
 ```c++
-void EXPORTED make_game_start_payload(
+uint8_t make_game_start_payload(
  unsigned char *payload,
  size_t payload_size,
  size_t *payload_len_written,
@@ -206,6 +210,116 @@ void EXPORTED make_game_start_payload(
 );
 ```
 
-player_num으로 플레이어 번호를 입력받고, data 필드를 입력받아, payload로 출력한다.
+player_num으로 플레이어 번호를 입력받고, GAME_START data 필드를 입력받아, 네트워크로 전송 가능한 payload로 출력한다.
 
-payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 의미한다.
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+플레이어 번호가 정해지지 않았다면 player_num은 0으로 처리한다.
+
+### PUT
+
+```c++
+uint8_t make_put_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num,
+ const struct PutTurnData data
+);
+```
+
+player_num으로 플레이어 번호를 입력받고, PUT data 필드를 입력받아, 네트워크로 전송 가능한 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### TURN
+
+```c++
+uint8_t make_turn_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num,
+ const struct PutTurnData data
+);
+```
+
+player_num으로 플레이어 번호를 입력받고, TURN data 필드를 입력받아, 네트워크로 전송 가능한 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### GAME_OVER
+
+```c++
+uint8_t make_game_over_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num,
+ const struct GameOverData data
+);
+```
+
+player_num으로 플레이어 번호를 입력받고, GAME_OVER data 필드를 입력받아, 네트워크로 전송 가능한 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### ERROR
+
+```c++
+uint8_t make_error_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num,
+ const uint8_t error_type
+);
+```
+
+player_num으로 플레이어 번호를 입력받고, ErrorType 값(error_type)을 입력받아, 네트워크로 전송 가능한 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### TIMEOUT
+
+```c++
+uint8_t make_timeout_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num
+);
+```
+
+player_num으로 플레이어 번호를 입력받아, 네트워크로 전송 가능한, TIMEOUT 유형의 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
+
+### GAME_DISCARD
+
+```c++
+uint8_t make_game_discard_payload(
+ unsigned char *payload,
+ size_t payload_size,
+ size_t *payload_len_written,
+ const uint8_t player_num
+);
+```
+
+player_num으로 플레이어 번호를 입력받아, 네트워크로 전송 가능한, GAME_DISCARD 유형의 payload로 출력한다.
+
+payload_size는 payload의 최대 허용 크기를 나타내고, payload_len_written은 payload가 생성된 만큼의 길이를 대입한다.
+
+패킷 제조가 성공적으로 처리됐으면 0, 그렇지 않으면 ErrorType 값을 반환한다. (ERROR_SERVER_INTERNAL_ERROR 제외)
